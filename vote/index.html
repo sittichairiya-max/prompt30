@@ -85,13 +85,27 @@ function pickTeam(t) {
     for (let v = 1; v <= 10; v++) {
       const b = document.createElement('button'); b.textContent = v; b.setAttribute('aria-pressed', 'false');
       b.setAttribute('aria-label', 'ทีม ' + x + ' ให้ ' + v + ' คะแนน');
-      b.onclick = () => { scores[x] = v; [...sc.children].forEach((y, i) => y.setAttribute('aria-pressed', String(i + 1 === v))); c.querySelector('h3 span').textContent = v; c.classList.add('done'); update(); };
+      b.onclick = () => { scores[x] = v; [...sc.children].forEach((y, i) => y.setAttribute('aria-pressed', String(i + 1 === v))); c.querySelector('h3 span').textContent = v; c.classList.add('done'); update(); save(); };
       sc.appendChild(b);
     }
     box.appendChild(c);
   }
-  $('step2').hidden = false; $('bar').hidden = false; update();
+  $('step2').hidden = false; $('bar').hidden = false; update(); save();
 }
+// จำคะแนนไว้ในเครื่อง จอดับหรือหน้าโหลดใหม่ คะแนนไม่หาย
+function save() { localStorage.setItem('vote_draft', JSON.stringify({ me, scores })); }
+// ขอให้จอไม่ดับระหว่างดูคลิป (ถ้ามือถือรองรับ)
+let lock = null;
+async function keepAwake() { try { if ('wakeLock' in navigator && !lock && document.visibilityState === 'visible') { lock = await navigator.wakeLock.request('screen'); lock.addEventListener('release', () => { lock = null; }); } } catch (e) {} }
+document.addEventListener('click', keepAwake);
+document.addEventListener('visibilitychange', keepAwake);
+try {
+  const d = JSON.parse(localStorage.getItem('vote_draft') || 'null');
+  if (d && d.me && !localStorage.getItem('vote_done')) {
+    pickTeam(d.me);
+    for (const x in d.scores) { const c = $('c' + x); if (c) c.querySelectorAll('.sc button')[d.scores[x] - 1].click(); }
+  }
+} catch (e) {}
 function update() {
   const n = Object.keys(scores).length, need = TEAMS - 1;
   $('left').textContent = n < need ? 'ให้คะแนนแล้ว ' + n + '/' + need + ' ทีม' : 'ครบแล้ว กดส่งได้เลย';
@@ -109,7 +123,7 @@ $('send').onclick = async () => {
     } else {
       r = await (await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) })).json();
     }
-    if (r.ok || r.error === 'voted') { localStorage.setItem('vote_done', '1'); showThanks(r.error === 'voted'); }
+    if (r.ok || r.error === 'voted') { localStorage.setItem('vote_done', '1'); localStorage.removeItem('vote_draft'); showThanks(r.error === 'voted'); }
     else if (r.error === 'closed') fail('ปิดโหวตแล้ว');
     else fail('ส่งไม่สำเร็จ ลองกดอีกครั้ง');
   } catch (e) { fail('เน็ตหลุด ลองกดอีกครั้ง'); }
