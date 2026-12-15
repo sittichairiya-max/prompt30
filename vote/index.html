@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>โหวตคลิป 30 วิ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@500;700&family=Sarabun:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="common.css">
+<style>
+.wrap{max-width:560px;margin:0 auto;padding:20px max(16px,env(safe-area-inset-left,0px)) 120px;display:flex;flex-direction:column;gap:16px}
+h1{font-size:1.55rem}
+.lead{color:var(--muted);margin:2px 0 0}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.teams{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.teams button{padding:14px 0;font-family:var(--display);font-size:1.2rem}
+.teams button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.card.done{border-color:var(--ok);background:var(--ok-soft)}
+.card h3{display:flex;justify-content:space-between;align-items:baseline;font-size:1.15rem}
+.card h3 span{font-size:1.6rem;color:var(--accent)}
+.sc{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.sc button{padding:10px 0;font-size:1.05rem}
+.sc button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--line);padding:12px max(16px,env(safe-area-inset-left,0px)) calc(12px + env(safe-area-inset-bottom,0px))}
+.bar div{max-width:560px;margin:0 auto;display:flex;gap:12px;align-items:center}
+.bar p{margin:0;flex:1;color:var(--muted);font-size:.95rem}
+.bar button{padding:14px 22px;font-size:1.05rem}
+.msg{text-align:center;padding:40px 16px}
+.msg h2{font-size:1.6rem}
+.err{color:var(--bad);font-weight:600}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header>
+    <h1>โหวตคลิป 30 วิ</h1>
+    <p class="lead">ให้คะแนนทีมอื่น 1–10 · ทีมตัวเองโหวตไม่ได้ · ไม่มีใครเห็นว่าใครให้เท่าไร</p>
+  </header>
+  <p class="demo" id="demo" hidden>โหมดทดลอง · คะแนนเก็บในเครื่องนี้เท่านั้น</p>
+
+  <section class="panel" id="step1">
+    <h2>1. คุณอยู่ทีมไหน</h2>
+    <div class="teams" id="myteam" role="group" aria-label="เลือกทีมของคุณ"></div>
+  </section>
+
+  <section id="step2" hidden>
+    <h2 style="margin-bottom:10px">2. ให้คะแนนทีมอื่น</h2>
+    <div id="cards" style="display:flex;flex-direction:column;gap:12px"></div>
+  </section>
+
+  <section class="msg" id="thanks" hidden>
+    <h2>ส่งคะแนนแล้ว ขอบคุณครับ</h2>
+    <p class="lead">ดูผลบนจอหน้าห้องได้เลย</p>
+  </section>
+</main>
+<div class="bar" id="bar" hidden><div><p id="left"></p><button class="main" id="send" disabled>ส่งคะแนน</button></div></div>
+
+<script src="config.js"></script>
+<script>
+const DEMO = !API;
+const $ = id => document.getElementById(id);
+const dev = localStorage.getItem('vote_dev') || (Math.random().toString(36).slice(2) + Date.now().toString(36));
+localStorage.setItem('vote_dev', dev);
+let me = 0; const scores = {};
+if (DEMO) $('demo').hidden = false;
+if (localStorage.getItem('vote_done')) showThanks();
+
+for (let t = 1; t <= TEAMS; t++) {
+  const b = document.createElement('button');
+  b.textContent = t; b.setAttribute('aria-pressed', 'false'); b.setAttribute('aria-label', 'ทีม ' + t);
+  b.onclick = () => pickTeam(t);
+  $('myteam').appendChild(b);
+}
+function pickTeam(t) {
+  me = t; for (const k in scores) delete scores[k];
+  [...$('myteam').children].forEach((b, i) => b.setAttribute('aria-pressed', String(i + 1 === t)));
+  const box = $('cards'); box.textContent = '';
+  for (let x = 1; x <= TEAMS; x++) {
+    if (x === t) continue;
+    const c = document.createElement('div'); c.className = 'card'; c.id = 'c' + x;
+    c.innerHTML = '<h3>ทีม ' + x + '<span></span></h3><div class="sc"></div>';
+    const sc = c.querySelector('.sc');
+    for (let v = 1; v <= 10; v++) {
+      const b = document.createElement('button'); b.textContent = v; b.setAttribute('aria-pressed', 'false');
+      b.setAttribute('aria-label', 'ทีม ' + x + ' ให้ ' + v + ' คะแนน');
+      b.onclick = () => { scores[x] = v; [...sc.children].forEach((y, i) => y.setAttribute('aria-pressed', String(i + 1 === v))); c.querySelector('h3 span').textContent = v; c.classList.add('done'); update(); };
+      sc.appendChild(b);
+    }
+    box.appendChild(c);
+  }
+  $('step2').hidden = false; $('bar').hidden = false; update();
+}
+function update() {
+  const n = Object.keys(scores).length, need = TEAMS - 1;
+  $('left').textContent = n < need ? 'ให้คะแนนแล้ว ' + n + '/' + need + ' ทีม' : 'ครบแล้ว กดส่งได้เลย';
+  $('left').className = '';
+  $('send').disabled = n < need;
+}
+$('send').onclick = async () => {
+  $('send').disabled = true; $('send').textContent = 'กำลังส่ง…';
+  const body = { device: dev, team: me, scores };
+  try {
+    let r;
+    if (DEMO) {
+      const all = JSON.parse(localStorage.getItem('vote_demo') || '[]'); all.push(body);
+      localStorage.setItem('vote_demo', JSON.stringify(all)); r = { ok: true };
+    } else {
+      r = await (await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) })).json();
+    }
+    if (r.ok || r.error === 'voted') { localStorage.setItem('vote_done', '1'); showThanks(r.error === 'voted'); }
+    else if (r.error === 'closed') fail('ปิดโหวตแล้ว');
+    else fail('ส่งไม่สำเร็จ ลองกดอีกครั้ง');
+  } catch (e) { fail('เน็ตหลุด ลองกดอีกครั้ง'); }
+};
+function fail(t) { $('left').textContent = t; $('left').className = 'err'; $('send').disabled = false; $('send').textContent = 'ส่งคะแนน'; }
+function showThanks(again) {
+  $('step1').hidden = true; $('step2').hidden = true; $('bar').hidden = true; $('thanks').hidden = false;
+  if (again) $('thanks').querySelector('h2').textContent = 'เครื่องนี้โหวตไปแล้ว';
+}
+</script>
+</body>
+</html>

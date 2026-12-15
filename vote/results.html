@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ผลโหวต · คลิป 30 วิ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@500;700&family=Sarabun:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="common.css">
+<style>
+body{font-size:20px}
+.wrap{max-width:1500px;margin:0 auto;padding:32px 48px;display:flex;flex-direction:column;gap:22px;min-height:100vh}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap}
+h1{font-size:2.6rem}
+.count{font-family:var(--display);font-size:1.4rem;color:var(--muted)}
+.count b{color:var(--accent);font-size:2.2rem}
+.bars{display:flex;flex-direction:column;gap:10px}
+.row{display:grid;grid-template-columns:110px 1fr 120px;align-items:center;gap:14px}
+.row .t{font-family:var(--display);font-size:1.5rem;font-weight:700}
+.row .track{height:44px;background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.row .fill{height:100%;width:0;background:var(--accent);transition:width .6s}
+.row .v{font-family:var(--display);font-size:1.6rem;font-weight:700;text-align:right}
+.btns{display:flex;gap:12px}
+.btns button{font-size:1.2rem;padding:14px 26px}
+.rank{display:flex;flex-direction:column;gap:14px}
+.rk{display:grid;grid-template-columns:120px 1fr auto;align-items:center;gap:20px;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px 28px}
+.rk .n{font-family:var(--display);font-size:3rem;font-weight:700;color:var(--accent);line-height:1}
+.rk .t{font-family:var(--display);font-size:2.4rem;font-weight:700}
+.rk .v{font-family:var(--display);font-size:1.8rem;color:var(--muted)}
+.rk.first{border:3px solid var(--accent);background:var(--accent-soft)}
+.rk.first .t{font-size:3rem}
+.note{color:var(--muted);font-size:1rem}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="top">
+    <h1 id="title">คะแนนรวมสด</h1>
+    <p class="count" style="margin:0">โหวตแล้ว <b id="n">0</b> คน</p>
+  </div>
+  <p class="demo" id="demo" hidden>โหมดทดลอง · อ่านคะแนนจากเครื่องนี้เท่านั้น</p>
+  <p class="note" id="err" hidden></p>
+  <div class="bars" id="bars"></div>
+  <div class="rank" id="rank" hidden></div>
+  <div class="btns">
+    <button class="main" id="show">ประกาศผล อันดับ 1–5</button>
+    <button id="back" hidden>กลับไปดูคะแนนสด</button>
+  </div>
+  <p class="note">คะแนนรวม = เอาคะแนนที่ทุกคนให้ทีมนั้นมาบวกกัน · ทีมตัวเองโหวตไม่ได้ · คะแนนเท่ากันได้อันดับเดียวกัน</p>
+</main>
+<script src="config.js"></script>
+<script>
+const DEMO = !API;
+const $ = id => document.getElementById(id);
+if (DEMO) $('demo').hidden = false;
+let data = { total: {}, voters: 0 };
+for (let t = 1; t <= TEAMS; t++) {
+  const r = document.createElement('div'); r.className = 'row';
+  r.innerHTML = '<span class="t">ทีม ' + t + '</span><div class="track"><div class="fill" id="f' + t + '"></div></div><span class="v" id="v' + t + '">0</span>';
+  $('bars').appendChild(r);
+}
+function sumDemo() {
+  const all = JSON.parse(localStorage.getItem('vote_demo') || '[]'), total = {}, seen = new Set();
+  for (const b of all) { if (seen.has(b.device)) continue; seen.add(b.device);
+    for (const k in b.scores) if (+k !== +b.team) total[k] = (total[k] || 0) + b.scores[k]; }
+  return { total, voters: seen.size };
+}
+async function load() {
+  try {
+    data = DEMO ? sumDemo() : await (await fetch(API + '?t=' + Date.now())).json();
+    $('err').hidden = true; draw();
+  } catch (e) { $('err').hidden = false; $('err').textContent = 'ดึงคะแนนไม่ได้ กำลังลองใหม่…'; }
+}
+function draw() {
+  $('n').textContent = data.voters || 0;
+  const max = Math.max(1, ...Array.from({ length: TEAMS }, (_, i) => data.total[i + 1] || 0));
+  for (let t = 1; t <= TEAMS; t++) {
+    const v = data.total[t] || 0;
+    $('v' + t).textContent = v; $('f' + t).style.width = (v / max * 100) + '%';
+  }
+}
+function ranking() {
+  const list = Array.from({ length: TEAMS }, (_, i) => ({ t: i + 1, v: data.total[i + 1] || 0 })).sort((a, b) => b.v - a.v);
+  let rank = 0, prev = null;
+  return list.map((x, i) => { if (x.v !== prev) { rank = i + 1; prev = x.v; } return { ...x, rank }; }).filter(x => x.rank <= 5);
+}
+$('show').onclick = async () => {
+  await load();
+  const box = $('rank'); box.textContent = '';
+  for (const x of ranking()) {
+    const d = document.createElement('div'); d.className = 'rk' + (x.rank === 1 ? ' first' : '');
+    d.innerHTML = '<span class="n">' + x.rank + '</span><span class="t">ทีม ' + x.t + '</span><span class="v">' + x.v + ' คะแนน</span>';
+    box.appendChild(d);
+  }
+  $('title').textContent = 'ผลโหวต อันดับ 1–5';
+  $('bars').hidden = true; box.hidden = false; $('show').hidden = true; $('back').hidden = false; clearInterval(timer);
+};
+$('back').onclick = () => { $('title').textContent = 'คะแนนรวมสด'; $('bars').hidden = false; $('rank').hidden = true; $('show').hidden = false; $('back').hidden = true; load(); timer = setInterval(load, 3000); };
+let timer = setInterval(load, 3000); load();
+</script>
+</body>
+</html>
