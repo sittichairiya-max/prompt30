@@ -112,6 +112,7 @@ footer{color:var(--muted);font-size:.85rem;text-align:center}
         <option value="7">8. เมืองโบราณคูบัว</option>
         <option value="8">9. โอ๊ะป่อย สวนผึ้ง</option>
         <option value="9">10. ภาพบนผนังวัดคงคาราม</option>
+        <option value="other">เรื่องอื่น ๆ (กรอกเอง)</option>
       </select>
     </label>
     <label class="f" for="topic">ชื่อเรื่อง
@@ -310,6 +311,11 @@ footer{color:var(--muted);font-size:.85rem;text-align:center}
     ['ภาพชาวบ้านมอญบนผนังวัดคงคาราม','วัดคงคาราม อำเภอโพธาราม เป็นวัดมอญ ชื่อมอญเดิมว่า "เกี้ยโต้" ยกเป็นพระอารามหลวงสมัยรัชกาลที่ 4 · ผนังมีภาพทศชาติชาดก และภาพจุลปทุมชาดก ตอนพระยาเหี้ยช่วยพระปทุมกุมาร · ช่างเขียนแทรก "ภาพกาก" คือภาพชาวบ้านตามมุมต่าง ๆ บันทึกวิถีชีวิต เช่น การแต่งกายของสตรีมอญ · (อายุของภาพแหล่งไม่ตรงกัน ห้ามใส่ตัวเลข)']
   ];
   document.getElementById('pick').addEventListener('change',function(e){
+    if(e.target.value==='other'){
+      var auto=TOPICS.some(function(x){return x[0]===S.topic;});
+      if(auto){S.topic='';S.data='';save();toForm();render();}
+      var tp=document.getElementById('topic');tp.focus();tp.scrollIntoView({block:'center'});return;
+    }
     var t=TOPICS[+e.target.value];if(e.target.value===''||!t)return;
     S.topic=t[0];S.data='ข้อมูลเรื่อง '+t[0]+': '+t[1];save();toForm();render();
   });
