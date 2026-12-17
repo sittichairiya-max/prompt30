@@ -1,0 +1,392 @@
+<title>ชุด Prompt คลิปเล่าข่าว 30 วิ</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@500;700&family=Sarabun:wght@400;600;700&display=swap">
+<style>
+/* Layout: one narrow column for phones — fill-once form on top, then steps 1–8 in working order, each prompt with its own copy button */
+:root{
+  --bg:#F3F5F9; --surface:#FFFFFF; --ink:#1F2A44; --muted:#5B6478; --line:#DCE2EC;
+  --accent:#E8794A; --accent-ink:#FFFFFF; --accent-soft:#FCE6DA;
+  --code-bg:#1F2A44; --code-ink:#F2F0EA; --fill:#FFD84D; --missing:#FF8FA0;
+  --ok:#1E9E55; --ok-soft:#E3F5EA;
+  --display:"Anuphan","Noto Sans Thai",system-ui,sans-serif;
+  --body:"Sarabun","Noto Sans Thai",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#121826; --surface:#1B2335; --ink:#E9EDF5; --muted:#A3ADC2; --line:#2C3650;
+  --accent:#F08A5D; --accent-ink:#1A1206; --accent-soft:#3A2A22;
+  --code-bg:#0B1020; --code-ink:#EDEAE2; --fill:#FFD84D; --missing:#FF8FA0;
+  --ok:#4CC27E; --ok-soft:#173326; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#121826; --surface:#1B2335; --ink:#E9EDF5; --muted:#A3ADC2; --line:#2C3650;
+  --accent:#F08A5D; --accent-ink:#1A1206; --accent-soft:#3A2A22;
+  --code-bg:#0B1020; --code-ink:#EDEAE2; --fill:#FFD84D; --missing:#FF8FA0;
+  --ok:#4CC27E; --ok-soft:#173326; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.6}
+.wrap{max-width:680px;margin:0 auto;padding-block:20px 60px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:18px}
+h1,h2,h3{font-family:var(--display);line-height:1.3;text-wrap:balance;margin:0}
+h1{font-size:1.55rem}
+h2{font-size:1.2rem}
+.lead{color:var(--muted);margin:4px 0 0}
+.how{display:flex;flex-direction:column;gap:6px;margin:12px 0 0;padding:0;list-style:none}
+.how li{display:flex;gap:10px;align-items:baseline}
+.how b.n{flex:0 0 auto;font-family:var(--display);color:var(--accent)}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.panel.form{border:2px solid var(--accent)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:460px){.row2{grid-template-columns:1fr}}
+label.f{display:flex;flex-direction:column;gap:4px;font-weight:600;font-size:.95rem;min-width:0}
+label.f small{font-weight:400;color:var(--muted)}
+select,input[type=text],textarea{width:100%;font:inherit;font-weight:400;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+textarea{min-height:84px;resize:vertical}
+input:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.choice{display:flex;flex-wrap:wrap;gap:8px}
+.choice label{display:flex;align-items:center;gap:6px;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-weight:600;cursor:pointer}
+.choice input{accent-color:var(--accent)}
+fieldset{border:0;padding:0;margin:0;display:flex;flex-direction:column;gap:6px}
+legend{font-weight:600;font-size:.95rem;padding:0;margin-bottom:4px}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+button{font:inherit;font-weight:700;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:10px 14px;cursor:pointer}
+button.main{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+button.ghost{background:transparent}
+.saved{font-size:.85rem;color:var(--muted)}
+.jump{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
+.jump a{flex:0 0 auto;text-decoration:none;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-weight:600;font-size:.9rem}
+.step{scroll-margin-top:12px}
+.step.flash{animation:flash 1.6s ease-out}
+@keyframes flash{0%{box-shadow:0 0 0 4px var(--accent)}100%{box-shadow:0 0 0 0 transparent}}
+@media (prefers-reduced-motion:reduce){.step.flash{animation:none;box-shadow:0 0 0 3px var(--accent)}}
+.head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.badge{font-family:var(--display);font-weight:700;background:var(--ink);color:var(--surface);border-radius:8px;padding:2px 10px;font-size:.9rem}
+.app{background:var(--accent-soft);color:var(--ink);border-radius:999px;padding:2px 10px;font-size:.85rem;font-weight:600}
+.note{color:var(--muted);font-size:.92rem;margin:0}
+.prompt{display:flex;flex-direction:column;gap:8px;min-width:0}
+.plabel{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-weight:700}
+.ptext{background:var(--code-bg);color:var(--code-ink);border-radius:10px;padding:12px 14px;white-space:pre-wrap;word-break:break-word;font-size:.95rem;line-height:1.65;margin:0}
+.ptext .v{color:var(--fill);font-weight:700}
+.ptext .m{color:var(--missing);font-weight:700}
+.need{font-size:.85rem;font-weight:600;color:var(--muted)}
+.need.ok{color:var(--ok)}
+button.copy{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);padding:12px 16px;font-size:1rem}
+button.copy.done{background:var(--ok);border-color:var(--ok);color:#fff}
+.covers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.covers label{display:flex;flex-direction:column;gap:4px;align-items:center;text-align:center;font-size:.82rem;font-weight:600;line-height:1.3;cursor:pointer;border:2px solid transparent;border-radius:10px;padding:4px}
+.covers img{width:100%;max-width:100%;border-radius:6px;display:block}
+.covers input{position:absolute;opacity:0;pointer-events:none}
+.covers label:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
+.covers label:has(input:focus-visible){outline:3px solid var(--accent);outline-offset:2px}
+.later{background:var(--ok-soft);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:10px}
+.later h3{font-size:1rem}
+footer{color:var(--muted);font-size:.85rem;text-align:center}
+.sample{font-size:.85rem;color:var(--muted)}
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>ชุด Prompt คลิปเล่าข่าว 30 วิ</h1>
+    <p class="lead">ใช้คู่กับคู่มือ · ทำงานบนมือถือได้</p>
+    <ol class="how">
+      <li><b class="n">1</b><span>กรอกข้อมูลเรื่องของทีมในกรอบสีส้ม <b>ครั้งเดียว</b></span></li>
+      <li><b class="n">2</b><span>เลื่อนลงไปที่ขั้นที่กำลังทำ ทุก Prompt เติมข้อมูลให้แล้ว</span></li>
+      <li><b class="n">3</b><span>กด <b>คัดลอก</b> แล้วไปวางใน Gemini หรือ Flow</span></li>
+    </ol>
+  </header>
+
+  <section class="panel form" aria-labelledby="formh">
+    <h2 id="formh">ข้อมูลเรื่องของทีม</h2>
+    <div style="display:flex;align-items:center;gap:10px;margin:0 0 14px;padding:10px 12px;border:2px dashed #E1251B;border-radius:12px;background:#FFF5F4">
+      <button type="button" class="ghost" id="clearAll" style="background:#E1251B;color:#fff;border-color:#E1251B;font-weight:700;flex:none">ล้างทั้งหมด</button>
+      <span style="font-size:14px;line-height:1.4"><b>เริ่มงานใหม่ กดล้างก่อน</b> ข้อมูลของคนที่ใช้มือถือเครื่องนี้ก่อนหน้าจะได้ไม่ติดมา</span>
+    </div>
+    <label class="f" for="pick">เรื่องที่ทีมได้ <small>เลือกแล้ว ชื่อเรื่องและชุดข้อมูลจะเติมให้เอง</small>
+      <select id="pick">
+        <option value="">— เลือกเรื่อง หรือกรอกเรื่องของทีมเองด้านล่าง —</option>
+        <option value="0">1. บ้านโป่ง เมืองช่างต่อรถบัส</option>
+        <option value="1">2. เต้าหู้ดำโพธาราม</option>
+        <option value="2">3. สายค้างคาวเขาช่องพราน</option>
+        <option value="3">4. คลองดำเนินสะดวก</option>
+        <option value="4">5. เขางู</option>
+        <option value="5">6. หนังใหญ่วัดขนอน</option>
+        <option value="6">7. เถ้าฮงไถ่</option>
+        <option value="7">8. เมืองโบราณคูบัว</option>
+        <option value="8">9. โอ๊ะป่อย สวนผึ้ง</option>
+        <option value="9">10. ภาพบนผนังวัดคงคาราม</option>
+      </select>
+    </label>
+    <label class="f" for="topic">ชื่อเรื่อง
+      <input type="text" id="topic" data-k="topic" placeholder="เช่น เต้าหู้ดำโพธาราม">
+    </label>
+    <label class="f" for="data">ชุดข้อมูล <small>วางข้อมูลที่ได้รับ หรือที่ไปทำข่าวมา</small>
+      <textarea id="data" data-k="data" placeholder="วางข้อมูลข่าวตรงนี้"></textarea>
+    </label>
+    <div class="row2">
+      <fieldset>
+        <legend>ผู้ประกาศเป็น</legend>
+        <div class="choice">
+          <label><input type="radio" name="gender" id="g-m" value="ผู้ชาย" data-k="gender">ผู้ชาย</label>
+          <label><input type="radio" name="gender" id="g-f" value="ผู้หญิง" data-k="gender">ผู้หญิง</label>
+        </div>
+      </fieldset>
+      <label class="f" for="outfit">ชุดที่ผู้ประกาศใส่
+        <input type="text" id="outfit" data-k="outfit" placeholder="กดเลือกชุดด้านล่าง หรือพิมพ์เอง">
+      </label>
+      <p style="margin:6px 0 6px;font-size:14px;font-weight:700">คิดไม่ออก? กดเลือกได้เลย (เลือกแล้วแก้คำได้) · ชุดไทยอยู่แถวแรก</p>
+      <div class="ochips"><button type="button" class="oc" data-o="ชุดไทยจักรี ผ้าไหมสีทอง สไบเฉียงปักลาย ผ้าถุงยาว" style="display:inline-block;margin:0 6px 8px 0;padding:6px 12px;border:2px solid #E8872A;border-radius:20px;background:#fff;font:inherit;font-size:14px;line-height:1.3;text-align:left;cursor:pointer"><b>ชุดไทย (หญิง)</b><br><small style="color:#6B7280">งานบุญ · ประเพณี</small></button><button type="button" class="oc" data-o="เสื้อราชปะแตนสีขาว นุ่งโจงกระเบนผ้าไหม" style="display:inline-block;margin:0 6px 8px 0;padding:6px 12px;border:2px solid #E8872A;border-radius:20px;background:#fff;font:inherit;font-size:14px;line-height:1.3;text-align:left;cursor:pointer"><b>ชุดไทย (ชาย)</b><br><small style="color:#6B7280">งานพิธี · ประวัติศาสตร์</small></button><button type="button" class="oc" data-o="เสื้อคอกระเช้าสีพาสเทล ผ้าซิ่นลายพื้นเมือง ผ้าขาวม้าพาดบ่า" style="display:inline-block;margin:0 6px 8px 0;padding:6px 12px;border:2px solid #E8872A;border-radius:20px;background:#fff;font:inherit;font-size:14px;line-height:1.3;text-align:left;cursor:pointer"><b>ชุดไทยพื้นบ้าน</b><br><small style="color:#6B7280">ชาวบ้าน · ตลาดน้ำ · วัด</small></button><button type="button" class="oc" data-o="เสื้อเชิ้ตขาว สูทสีกรมท่า" style="display:inline-block;margin:0 6px 8px 0;padding:6px 12px;border:2px solid #E8872A;border-radius:20px;background:#fff;font:inherit;font-size:14px;line-height:1.3;text-align:left;cursor:pointer"><b>ชุดสูททางการ</b><br><small style="color:#6B7280">ข่าวจริงจัง</small></button><button type="button" class="oc" data-o="เสื้อยืดสีเทา ทับด้วยเสื้อกั๊กนักข่าวสีกากีมีกระเป๋าหลายช่อง" style="display:inline-block;margin:0 6px 8px 0;padding:6px 12px;border:2px solid #E8872A;border-radius:20px;background:#fff;font:inherit;font-size:14px;line-height:1.3;text-align:left;cursor:pointer"><b>เสื้อกั๊กนักข่าว</b><br><small style="color:#6B7280">ลงพื้นที่ · ถ้ำ · เขา</small></button><button type="button" class="oc" data-o="เสื้อม่อฮ่อมสีน้ำเงินคราม ผ้าขาวม้าคาดเอว" style="display:inline-block;margin:0 6px 8px 0;padding:6px 12px;border:2px solid #E8872A;border-radius:20px;background:#fff;font:inherit;font-size:14px;line-height:1.3;text-align:left;cursor:pointer"><b>เสื้อม่อฮ่อม</b><br><small style="color:#6B7280">ชุมชน · อาชีพ</small></button><button type="button" class="oc" data-o="เสื้อเชิ้ตลายดอกสีสดใส หมวกสาน" style="display:inline-block;margin:0 6px 8px 0;padding:6px 12px;border:2px solid #E8872A;border-radius:20px;background:#fff;font:inherit;font-size:14px;line-height:1.3;text-align:left;cursor:pointer"><b>เสื้อลายดอก</b><br><small style="color:#6B7280">ท่องเที่ยว · ตลาด</small></button><button type="button" class="oc" data-o="ชุดยูกาตะญี่ปุ่นผ้าฝ้ายลายดอกไม้ คาดโอบิ" style="display:inline-block;margin:0 6px 8px 0;padding:6px 12px;border:2px solid #E8872A;border-radius:20px;background:#fff;font:inherit;font-size:14px;line-height:1.3;text-align:left;cursor:pointer"><b>ชุดญี่ปุ่น</b><br><small style="color:#6B7280">สนุก · ธีมพิเศษ</small></button><button type="button" class="oc" data-o="ชุดแฟชั่นสไตล์อนิเมะญี่ปุ่น สีสดใส เสื้อแจ็กเก็ตตัวโคร่งกับปกเสื้อกะลาสี" style="display:inline-block;margin:0 6px 8px 0;padding:6px 12px;border:2px solid #E8872A;border-radius:20px;background:#fff;font:inherit;font-size:14px;line-height:1.3;text-align:left;cursor:pointer"><b>ชุดอนิเมะ</b><br><small style="color:#6B7280">วัยรุ่น · ธีมการ์ตูน</small></button><button type="button" class="oc" data-o="เสื้อยืดสีพื้นเรียบ ทับด้วยเสื้อเชิ้ตเปิดกระดุม กางเกงยีนส์" style="display:inline-block;margin:0 6px 8px 0;padding:6px 12px;border:2px solid #E8872A;border-radius:20px;background:#fff;font:inherit;font-size:14px;line-height:1.3;text-align:left;cursor:pointer"><b>ชุดลำลอง</b><br><small style="color:#6B7280">สบาย ๆ · ทุกเรื่อง</small></button></div>
+    </div>
+    <p class="saved" id="saved">ข้อมูลที่กรอกจะจำไว้ในมือถือเครื่องนี้ สลับแอปไปมาก็ไม่หาย</p>
+  </section>
+
+  <nav class="jump" aria-label="ไปที่ขั้น">
+    <a href="#p1">ขั้น 1–3</a><a href="#p4">ขั้น 4</a><a href="#p5">ขั้น 5</a><a href="#p6">ขั้น 6</a><a href="#p7">ขั้น 7</a><a href="#p8">ขั้น 8</a>
+  </nav>
+
+  <section class="panel step" id="p1">
+    <div class="head"><span class="badge">ขั้น 1–3</span><h2>มุมเล่า + Hook + บท</h2><span class="app">Gemini</span></div>
+    <p class="note">Prompt เดียว Gemini เสนอมา <b>3 แบบ</b> แต่ละแบบมี มุมเล่า · คนดูจะได้อะไร · ท่อน 1 Hook · ท่อน 2–3 เนื้อเรื่อง · ทีมอ่านแล้ว<b>เลือก 1 แบบ</b></p>
+    <div class="what" style="margin:8px 0 8px;padding:10px 12px;border-radius:12px;background:#EEF0F3;color:#1F2937;border:1px solid #D5D9E0;font-size:15px;line-height:1.55">📋 กดปุ่ม <b style="color:#C2410C">คัดลอก</b> ใต้กล่องนี้ → ไปวางใน <b style="color:#1A73E8">Gemini</b><br>✅ แล้วเราจะได้ <b style="color:#111"> บท 3 แบบ (มุมเล่า · Hook · ท่อน 2–3) ให้ทีมเลือก 1 แบบ</b></div>
+    <div class="prompt" data-p="p1"></div>
+    <h3>วิธีใช้</h3>
+    <ol class="how"><li><b class="n">1</b><span>กดปุ่ม <b>คัดลอก</b> ใต้กล่อง Prompt</span></li><li><b class="n">2</b><span>เปิดแอป <b>Gemini</b> → กดรูปดินสอ <b>แชทใหม่</b> (มุมขวาบน)</span></li><li><b class="n">3</b><span>แตะช่อง <b>"ถาม Gemini"</b> ด้านล่าง → <b>กดค้าง</b> → เลือก <b>วาง</b></span></li><li><b class="n">4</b><span>กดลูกศร <b>ส่ง</b> → รอ 10–20 วินาที</span></li><li><b class="n">5</b><span>Gemini ตอบเป็น 3 กล่อง ทั้งทีมอ่าน แล้วเลือก 1 แบบ</span></li><li><b class="n">6</b><span>กดไอคอน <b>คัดลอก ⧉</b> มุมขวาบนของกล่องที่เลือก (กรณีไม่มีไอคอน: กดค้างในกล่อง → เลือกทั้งหมด → คัดลอก) → กลับมาเว็บนี้ → กดค้างช่องด้านล่าง → <b>วาง</b></span></li></ol>
+    <div class="later">
+      <div style="margin:0 0 16px;padding:14px;border:3px solid #1A73E8;border-radius:14px;background:#E8F0FE">
+        <h3 style="margin:0 0 6px;color:#1A73E8">⬇ วางผลลัพธ์จาก Gemini ตรงนี้</h3>
+        <label class="f" for="chosen" style="margin:0">ก๊อปกล่องแบบที่ทีมเลือกมาวางทั้งกล่อง <small>วางแล้ว ช่องท่อน 1–3 ด้านล่างจะเติมให้เอง</small><textarea id="chosen" data-k="chosen" placeholder="กดค้างตรงนี้ → วาง" style="border:2px solid #1A73E8;background:#fff;min-height:150px"></textarea></label>
+      </div>
+      <h3>บทที่ได้ (เติมให้เอง · แก้คำได้)</h3>
+      <label class="f" for="s1">บทท่อน 1 (Hook) <small>เติมให้เอง แก้คำได้ · 0–8 วิ</small><textarea id="s1" data-k="s1"></textarea></label>
+      <label class="f" for="s2">บทท่อน 2 <small>8–16 วิ</small><textarea id="s2" data-k="s2"></textarea></label>
+      <label class="f" for="s3">บทท่อน 3 <small>16–24 วิ</small><textarea id="s3" data-k="s3"></textarea></label>
+    </div>
+  </section>
+
+  <section class="panel step" id="p4">
+    <div class="head"><span class="badge">ขั้น 4</span><h2>รูปผู้ประกาศพื้นเขียว</h2><span class="app">Gemini</span></div>
+    <p class="note">แนบรูปครึ่งตัวของผู้ประกาศก่อน แล้วค่อยวาง Prompt</p>
+    <div class="what" style="margin:8px 0 8px;padding:10px 12px;border-radius:12px;background:#EEF0F3;color:#1F2937;border:1px solid #D5D9E0;font-size:15px;line-height:1.55">📋 กดปุ่ม <b style="color:#C2410C">คัดลอก</b> ใต้กล่องนี้ → ไปวางใน <b style="color:#1A73E8">Gemini</b> พร้อมแนบรูปครึ่งตัวของผู้ประกาศ<br>✅ แล้วเราจะได้ <b style="color:#111">รูปผู้ประกาศพื้นเขียว 1 รูป (ไว้ใช้ในขั้น 5)</b></div>
+    <div class="prompt" data-p="p4"></div>
+    <h3>วิธีใช้</h3>
+    <ol class="how"><li><b class="n">1</b><span>ถ่ายรูปผู้ประกาศครึ่งตัว หน้าตรง เก็บไว้ในมือถือ<b>ผู้ประกาศเอง</b></span></li><li><b class="n">2</b><span>หัวหน้าทีมกด <b>คัดลอก</b> → ส่งเข้า<b>กลุ่ม LINE</b></span></li><li><b class="n">3</b><span>ผู้ประกาศเปิด LINE → กดค้างข้อความ → <b>คัดลอก</b></span></li><li><b class="n">4</b><span>เปิดแอป <b>Gemini</b> → <b>แชทใหม่</b> → กด <b>+</b> ข้างช่องพิมพ์ → <b>รูปภาพ</b> → เลือกรูปตัวเอง</span></li><li><b class="n">5</b><span>กดค้างช่องพิมพ์ → <b>วาง</b> → กด <b>ส่ง</b> → รอ 20–40 วินาที</span></li><li><b class="n">6</b><span>แตะที่รูป → กดปุ่ม <b>ดาวน์โหลด</b> (ลูกศรลง) → ส่งรูปเข้ากลุ่ม LINE</span></li></ol>
+  </section>
+
+  <section class="panel step" id="p5">
+    <div class="head"><span class="badge">ขั้น 5</span><h2>ให้ AI พูด 3 ท่อน</h2><span class="app">Flow</span></div>
+    <p class="note">ตั้งค่า 9:16 · <b>360p</b> (ใครมี Plus ขึ้นไป เลือก 720p ได้) · 8 วินาที · <b>3 ท่อนทำใน 3 บัญชี คนละท่อน + สำรอง 1 บัญชี</b> (ทีมต้องมีอย่างน้อย 4 คนที่ล็อกอิน Flow ได้) (บัญชีฟรีเลือกได้แค่ 360p · เครดิตมีวันละ 50) · <b>เจ้าของงานกดคัดลอกทีละท่อน ส่งเข้ากลุ่ม LINE ทีม</b> แต่ละคนก๊อปท่อนของตัวเองไปวาง · ทุกคนใช้รูปพื้นเขียวรูปเดียวกัน · เสร็จแล้วส่งคลิปเข้ากลุ่ม LINE ให้คนตัดต่อ</p>
+    <div class="what" style="margin:8px 0 8px;padding:10px 12px;border-radius:12px;background:#EEF0F3;color:#1F2937;border:1px solid #D5D9E0;font-size:15px;line-height:1.55">📋 กดปุ่ม <b style="color:#C2410C">คัดลอก</b> ใต้กล่องนี้ → ไปวางใน <b style="color:#1A73E8">Flow</b> (ใส่รูปผู้ประกาศพื้นเขียวจากขั้น 4 เป็นภาพเริ่ม)<br>👤 <b>ผู้ประกาศคนเดียวกัน รูปเดียวกันทั้ง 3 ท่อน</b> แค่แบ่งคำพูดเป็น 3 ช่วง ให้ 3 คนในทีมช่วยกดคนละท่อน (เพราะเครดิต Flow ฟรีมีจำกัด)<br>✅ แล้วเราจะได้ <b style="color:#111">คลิปผู้ประกาศคนเดิมพูดต่อกัน 3 คลิป เอาไปต่อกันใน CapCut</b></div>
+    <div class="prompt" data-p="p5a"></div>
+    <div class="prompt" data-p="p5b"></div>
+    <div class="prompt" data-p="p5c"></div>
+  </section>
+
+  <section class="panel step" id="p6">
+    <div class="head"><span class="badge">ขั้น 6</span><h2>ภาพปก 1 + ภาพเล่าเรื่อง 5 ภาพ</h2><span class="app">Gemini</span></div>
+    <p class="note">ทำ 2 ช่วง: <b>สร้างปกก่อน (6.2)</b> แล้วค่อย<b>สร้างภาพเล่าเรื่อง 5 ภาพ (6.3–6.4)</b> · ปกคือภาพที่ 1 ใช้เป็นภาพแรกในคลิปด้วย</p>
+    <fieldset>
+      <legend>6.1 เลือกแบบปกที่ชอบ <small class="sample">เลือกแค่หน้าตาปก ส่วนภาพด้านบนและข้อความ Gemini ทำให้ตรงกับเรื่องของทีม · กดปุ่ม <b>⬇ บันทึกรูป</b> ใต้ปกที่เลือก ไว้แนบให้ Gemini</small></legend>
+      <div class="covers">
+        <label><input type="radio" name="style" value="c1" data-k="style"><img src="covers/c1.jpg" alt="ปกตัวอย่าง ข่าวบริการ โทนน้ำเงินเข้ม"><span>ข่าวบริการ<br>น้ำเงินเข้ม</span><a class="dl" href="covers/c1.jpg" download="ปกตัวอย่าง_c1.jpg" style="display:block;margin:6px auto 0;padding:6px 8px;border-radius:16px;background:#1A73E8;color:#fff;font-size:13px;font-weight:700;text-decoration:none;text-align:center">⬇ บันทึกรูป</a></label>
+        <label><input type="radio" name="style" value="c2" data-k="style"><img src="covers/c2.jpg" alt="ปกตัวอย่าง ข่าวเจาะลึก โทนน้ำเงินเข้ม"><span>ข่าวเจาะลึก<br>น้ำเงินเข้ม</span><a class="dl" href="covers/c2.jpg" download="ปกตัวอย่าง_c2.jpg" style="display:block;margin:6px auto 0;padding:6px 8px;border-radius:16px;background:#1A73E8;color:#fff;font-size:13px;font-weight:700;text-decoration:none;text-align:center">⬇ บันทึกรูป</a></label>
+        <label><input type="radio" name="style" value="c3" data-k="style"><img src="covers/c3.jpg" alt="ปกตัวอย่าง ท่องเที่ยว โทนน้ำเงินเข้ม"><span>ท่องเที่ยว<br>น้ำเงินเข้ม</span><a class="dl" href="covers/c3.jpg" download="ปกตัวอย่าง_c3.jpg" style="display:block;margin:6px auto 0;padding:6px 8px;border-radius:16px;background:#1A73E8;color:#fff;font-size:13px;font-weight:700;text-decoration:none;text-align:center">⬇ บันทึกรูป</a></label>
+        <label><input type="radio" name="style" value="c4" data-k="style"><img src="covers/c4.jpg" alt="ปกตัวอย่าง ของดีท้องถิ่น โทนฟ้าสดใส"><span>ของดีท้องถิ่น<br>ฟ้าสดใส</span><a class="dl" href="covers/c4.jpg" download="ปกตัวอย่าง_c4.jpg" style="display:block;margin:6px auto 0;padding:6px 8px;border-radius:16px;background:#1A73E8;color:#fff;font-size:13px;font-weight:700;text-decoration:none;text-align:center">⬇ บันทึกรูป</a></label>
+        <label><input type="radio" name="style" value="c5" data-k="style"><img src="covers/c5.jpg" alt="ปกตัวอย่าง อาชีพท้องถิ่น โทนฟ้าสดใส"><span>อาชีพท้องถิ่น<br>ฟ้าสดใส</span><a class="dl" href="covers/c5.jpg" download="ปกตัวอย่าง_c5.jpg" style="display:block;margin:6px auto 0;padding:6px 8px;border-radius:16px;background:#1A73E8;color:#fff;font-size:13px;font-weight:700;text-decoration:none;text-align:center">⬇ บันทึกรูป</a></label>
+        <label><input type="radio" name="style" value="c6" data-k="style"><img src="covers/c6.jpg" alt="ปกตัวอย่าง ข่าวด่วน แบบนีออน"><span>ข่าวด่วน<br>นีออนสดใส</span><a class="dl" href="covers/c6.jpg" download="ปกตัวอย่าง_c6.jpg" style="display:block;margin:6px auto 0;padding:6px 8px;border-radius:16px;background:#1A73E8;color:#fff;font-size:13px;font-weight:700;text-decoration:none;text-align:center">⬇ บันทึกรูป</a></label>
+      </div>
+    </fieldset>
+    <h3>6.2 สร้างภาพปก (ภาพที่ 1)</h3>
+    <p class="note">Prompt นี้สร้างปกได้ทันที ไม่ต้องให้ Gemini วางแผนก่อน · ปกใช้เป็นภาพแรกในคลิปด้วย</p>
+    <div class="what" style="margin:8px 0 8px;padding:10px 12px;border-radius:12px;background:#EEF0F3;color:#1F2937;border:1px solid #D5D9E0;font-size:15px;line-height:1.55">📋 กดปุ่ม <b style="color:#C2410C">คัดลอก</b> ใต้กล่องนี้ → ไปวางใน <b style="color:#1A73E8">Gemini</b> พร้อมแนบรูปปกตัวอย่างที่เลือก<br>✅ แล้วเราจะได้ <b style="color:#111">ภาพปก 1 ภาพ (ใช้เป็นภาพแรกในคลิปด้วย)</b></div>
+    <div class="prompt" data-p="p6c"></div>
+    <h3>วิธีใช้</h3>
+    <ol class="how"><li><b class="n">1</b><span>หัวหน้าทีมกด <b>คัดลอก</b> → ส่งเข้า<b>กลุ่ม LINE</b> พร้อมรูปปกตัวอย่างที่บันทึกไว้</span></li><li><b class="n">2</b><span>คนทำปกเปิด LINE → กดค้างข้อความ → <b>คัดลอก</b> · บันทึกรูปปกตัวอย่างจาก LINE ลงเครื่อง</span></li><li><b class="n">3</b><span>เปิดแอป <b>Gemini</b> → <b>แชทใหม่</b> → กด <b>+</b> → <b>รูปภาพ</b> → เลือกรูปปกตัวอย่าง (ถ้าไม่มีรูป ข้ามได้)</span></li><li><b class="n">4</b><span>กดค้างช่องพิมพ์ → <b>วาง</b> → <b>ส่ง</b> → รอ 20–40 วินาที</span></li><li><b class="n">5</b><span>แตะภาพ → <b>ดาวน์โหลด</b> → ส่งเข้ากลุ่ม LINE · ตัวหนังสือสะกดผิด พิมพ์บอกว่า "แก้คำว่า … เป็น …"</span></li></ol>
+    <h3>6.3 ให้ Gemini วางแผนภาพเล่าเรื่อง 5 ภาพ (ภาพที่ 2–6)</h3>
+    <p class="note">Prompt นี้ใช้บทที่ทีมเลือกในขั้น 1–3 ทั้งหมด Gemini คิดฉากให้ตรงกับแต่ละประโยค แล้วตอบเป็นคำสั่งสร้างภาพ 5 ข้อ</p>
+    <div class="what" style="margin:8px 0 8px;padding:10px 12px;border-radius:12px;background:#EEF0F3;color:#1F2937;border:1px solid #D5D9E0;font-size:15px;line-height:1.55">📋 กดปุ่ม <b style="color:#C2410C">คัดลอก</b> ใต้กล่องนี้ → ไปวางใน <b style="color:#1A73E8">Gemini</b><br>✅ แล้วเราจะได้ <b style="color:#111">คำสั่งสร้างภาพ 5 กล่อง (ยังไม่ใช่ภาพ) → เอาไปสร้างภาพทีละกล่องในข้อ 6.4</b></div>
+    <div class="prompt" data-p="p6"></div>
+    <h3>วิธีใช้</h3>
+    <ol class="how"><li><b class="n">1</b><span>หัวหน้าทีมกด <b>คัดลอก</b> → ส่งเข้า<b>กลุ่ม LINE</b></span></li><li><b class="n">2</b><span>ทีมภาพ AI เปิด LINE → กดค้างข้อความ → <b>คัดลอก</b></span></li><li><b class="n">3</b><span>เปิดแอป <b>Gemini</b> → <b>แชทใหม่</b> → กดค้างช่องพิมพ์ → <b>วาง</b> → <b>ส่ง</b> · <b>ไม่ต้องแนบรูปปก</b></span></li><li><b class="n">4</b><span>Gemini ตอบเป็นกล่องดำ 2 แบบสลับกัน: <b>"สร้างภาพที่ …"</b> กับ <b>"เคลื่อนไหวภาพที่ …"</b> → ทำต่อตาม 6.4</span></li></ol>
+    <h3>6.4 ก๊อปคำสั่งจาก Gemini ไปสร้างภาพทีละข้อ</h3>
+    <p class="note" style="border-left:4px solid #E1251B;padding-left:10px"><b>คัดลอกเฉพาะกล่องที่ขึ้นต้นว่า "สร้างภาพที่ …"</b> · กล่อง "เคลื่อนไหวภาพที่ …" <b>ไม่ต้องคัดลอก ข้ามไปเลย</b> (ไว้ใช้ใน Flow ข้อ 6.5 สำหรับคนที่อยากทำ)</p>
+    <ol class="how">
+      <li><b class="n">1</b><span>กดไอคอนคัดลอก ⧉ ที่มุมกล่อง <b>สร้างภาพที่ 2</b> (ไม่มีไอคอน: กดค้าง → เลือกทั้งหมด → คัดลอก)</span></li>
+      <li><b class="n">2</b><span>กดค้างช่องพิมพ์ด้านล่าง (แชทเดิม) → <b>วาง</b> → <b>ส่ง</b> → แตะภาพ → <b>ดาวน์โหลด</b></span></li>
+      <li><b class="n">3</b><span>เลื่อนขึ้นไปคัดลอกกล่อง <b>สร้างภาพที่ 3</b> (ข้ามกล่องเคลื่อนไหว) → วาง → ส่ง · ทำแบบนี้จนครบภาพที่ 6 → ส่งทุกภาพเข้ากลุ่ม LINE</span></li>
+    </ol>
+    <p class="note"><b>อ่านกล่องก่อนก๊อป:</b> ไม่ชอบฉากไหน แก้คำในกล่องได้เลย เช่น เปลี่ยน "ก๊อกน้ำ" เป็น "บ่อน้ำในหมู่บ้าน"</p>
+    <p class="note"><b>ถ้า Gemini ค้าง:</b> เปิดแชทใหม่ แล้วก๊อปกล่องภาพที่ยังไม่ได้ไปวางต่อได้เลย</p>
+    <div class="later">
+      <h3>6.5 เสริม: ทำให้ภาพเคลื่อนไหว (ทำหรือไม่ก็ได้)</h3>
+      <p class="note">ใต้กล่อง "สร้างภาพที่ …" แต่ละกล่อง Gemini เขียนกล่อง <b>"เคลื่อนไหวภาพที่ …"</b> ไว้ให้แล้ว ใครมีเครดิต Flow เหลือ อยากให้ภาพขยับ ใช้กล่องนี้</p>
+      <ol class="how">
+        <li><b class="n">1</b><span>เปิด Flow ตั้งค่า 9:16 · 360p (มี Plus ขึ้นไป เลือก 720p) · ความยาวสั้นที่สุดที่เลือกได้</span></li>
+        <li><b class="n">2</b><span>ใส่ภาพนิ่งที่ได้จาก 6.4 ในช่อง "เริ่ม" → กลับไปแชท Gemini คัดลอกกล่อง "เคลื่อนไหวภาพที่ …" ของภาพนั้น → วางใน Flow → ส่ง → ดาวน์โหลด</span></li>
+        <li><b class="n">3</b><span>ใช้บัญชีของคนทำภาพเอง ไม่ต้องใช้เครดิตของผู้ประกาศ · ภาพที่ 1 (ปก) ไม่ต้องทำ ใช้ซูมใน CapCut แทน</span></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="panel step" id="p7">
+    <div class="head"><span class="badge">ขั้น 7</span><h2>ตัดต่อใน CapCut</h2><span class="app">CapCut</span></div>
+    <p class="note">ขั้นนี้ไม่มี Prompt ทำตามคู่มือทีละปุ่ม ของที่ต้องมีในมือถือก่อนเริ่ม:</p>
+    <ul class="how">
+      <li><b class="n">✓</b><span>ภาพปก 1 ภาพ + ภาพเล่าเรื่อง 5 ภาพ จากขั้น 6</span></li>
+      <li><b class="n">✓</b><span>วิดีโอผู้ประกาศพื้นเขียว 3 ไฟล์จากขั้น 5</span></li>
+      <li><b class="n">✓</b><span>พาดหัวที่จะพิมพ์ในคลิป และป้าย "ผู้ประกาศและภาพประกอบสร้างด้วย AI"</span></li>
+    </ul>
+  </section>
+
+  <section class="panel step" id="p8">
+    <div class="head"><span class="badge">ขั้น 8</span><h2>แคปชันโพสต์</h2><span class="app">Gemini</span></div>
+    <div class="what" style="margin:8px 0 8px;padding:10px 12px;border-radius:12px;background:#EEF0F3;color:#1F2937;border:1px solid #D5D9E0;font-size:15px;line-height:1.55">📋 กดปุ่ม <b style="color:#C2410C">คัดลอก</b> ใต้กล่องนี้ → ไปวางใน <b style="color:#1A73E8">Gemini</b><br>✅ แล้วเราจะได้ <b style="color:#111">แคปชันโพสต์ Facebook 3 แบบ ให้เลือก 1 แบบ</b></div>
+    <div class="prompt" data-p="p8"></div>
+    <h3>วิธีใช้</h3>
+    <ol class="how"><li><b class="n">1</b><span>กดปุ่ม <b>คัดลอก</b> ใต้กล่อง Prompt</span></li><li><b class="n">2</b><span>เปิดแอป <b>Gemini</b> → กดรูปดินสอ <b>แชทใหม่</b> (มุมขวาบน)</span></li><li><b class="n">3</b><span>แตะช่อง <b>"ถาม Gemini"</b> ด้านล่าง → <b>กดค้าง</b> → เลือก <b>วาง</b></span></li><li><b class="n">4</b><span>กดลูกศร <b>ส่ง</b> → รอ 10–20 วินาที</span></li><li><b class="n">5</b><span>เลือกแคปชันที่ชอบ → กดค้างข้อความ → <b>คัดลอก</b> → ไปวางตอนโพสต์ Facebook</span></li></ol>
+  </section>
+
+  <footer>ข้อเท็จจริงในคลิปต้องมาจากการทำข่าวจริง ไม่ใช่จาก AI · ติดป้าย "ผู้ประกาศและภาพประกอบสร้างด้วย AI" ทุกครั้ง</footer>
+</div>
+
+<script>
+(function(){
+  var LABEL={topic:'ชื่อเรื่อง',data:'ชุดข้อมูล',gender:'ผู้ชาย/ผู้หญิง',voice:'เลือกผู้ชาย/ผู้หญิงด้านบน',style:'เลือกแบบปกด้านบน',outfit:'ชุดที่ใส่',angle:'มุมที่ทีมเลือก',hook:'Hook ที่เลือก',chosen:'แบบที่ทีมเลือก',
+    s1:'บทท่อน 1',s2:'บทท่อน 2',s3:'บทท่อน 3',rib:'คำบนริบบิ้น',head:'หัวข้อข่าว',scene:'ฉากด้านบนของปก',
+    f1:'ข้อเท็จจริง 1',f1b:'บรรทัดรอง 1',f2:'ข้อเท็จจริง 2',f2b:'บรรทัดรอง 2',b2:'ฉากภาพ 2',b3:'ฉากภาพ 3',b4:'ฉากภาพ 4',b5:'ฉากภาพ 5',b6:'ฉากภาพ 6'};
+  var S={};
+  function F(k){return {k:k};}
+  var P={
+    p1:{t:'Prompt 1 · มุมเล่า + Hook + บท 3 แบบ',parts:function(){return ['คุณเป็นบรรณาธิการข่าวท้องถิ่น ช่วยคิดคลิปข่าวสั้นแนวตั้ง 30 วินาที เรื่อง ',F('topic'),' สำหรับคนทั่วไปในจังหวัดราชบุรี เสนอมา 3 แบบให้ทีมเลือก แต่ละแบบต้องมีมุมเล่าต่างกันชัดเจน\nใส่แต่ละแบบใน code block ชนิด text (เปิดกล่องด้วย ```text) แยกกัน 3 กล่อง เพื่อกดคัดลอกได้ทั้งแบบ ในกล่องเขียนตามนี้ทุกบรรทัด:\nแบบที่ (เลข)\nมุมเล่า: เล่าเรื่องนี้จากมุมไหน 1 บรรทัด\nคนดูจะได้อะไร: ดูจบแล้วคนดูได้รู้หรือได้ประโยชน์อะไร 1 บรรทัด\nท่อน 1 (Hook): ประโยคเปิดที่ทำให้คนหยุดดู แล้วพาไปเห็นสถานที่หรือคน\nท่อน 2: สิ่งที่เกิดขึ้น พร้อมข้อเท็จจริง 1 อย่าง\nท่อน 3: ผลลัพธ์หรือข้อเท็จจริงปิดท้าย ทิ้งประเด็นให้ติดตาม\nบทเป็นภาษาพูด ตื่นเต้น ประโยคสั้น เหมือนเล่าให้เพื่อนฟัง ท่อนละ 22–24 คำ (อ่านจบใน 8 วินาที)\nห้ามเกินจริง ห้ามเพิ่มข้อมูลที่ไม่มี ใช้เฉพาะข้อมูลนี้: ',F('data'),'\nส่งเฉพาะ 3 กล่อง ไม่ต้องอธิบาย'];}},
+    p4:{t:'Prompt 4 · รูปผู้ประกาศพื้นเขียว',parts:function(){return ['ใช้ใบหน้าของคนในรูปที่แนบ ห้ามเปลี่ยนหน้าตา ทำเป็นภาพถ่ายเหมือนจริง เห็นครึ่งตัวตั้งแต่หัวถึงเอว ยืนตรงกลางภาพ หันหน้าตรง มองกล้อง ยิ้มเล็กน้อย มือขวาถือไมค์สีดำระดับอก ใส่',F('outfit'),'\nพื้นหลังเป็นสีเขียวล้วนเรียบ (กรีนสกรีน) ไม่มีเงาบนพื้นหลัง แสงสว่างสม่ำเสมอทั้งตัว แนวตั้ง 9:16 ไม่มีตัวหนังสือ'];}}
+  };
+  function p5(k){return function(){return [F('gender'),'ในภาพเป็นพิธีกรรายการท่องเที่ยวสายตื่นเต้น ยืนหน้าฉากสีเขียวเรียบ ฉากหลังเป็นสีเขียวล้วนตลอดทั้งคลิป ถือไมค์ มองตรงเข้ากล้อง น้ำเสียงตื่นเต้น มีพลัง เสียงขึ้นสูงลงต่ำชัดเจน เน้นเสียงคำสำคัญ จังหวะเร็ว กระชับ ไม่เว้นช่วงนาน ตาเป็นประกาย มือผายประกอบการพูด กล้องนิ่ง ใช้เสียงเดิมตลอดคลิป: ',F('voice'),' โทนกลาง ไม่แหลมไม่ทุ้ม สำเนียงภาษาไทยภาคกลาง ชัดถ้อยชัดคำ ความเร็วและน้ำเสียงเท่ากันทุกประโยค พูดว่า: "',F(k),'" พูดจบแล้วยิ้มนิ่ง ๆ มองกล้อง ไม่พูดอะไรเพิ่ม ห้ามพูดซ้ำ ไม่มีเพลง เสียงพูดอย่างเดียว'];};}
+  P.p5a={t:'ท่อน 1 จาก 3 · คำพูดช่วงแรก',parts:p5('s1')};
+  P.p5b={t:'ท่อน 2 จาก 3 · คำพูดช่วงกลาง',parts:p5('s2')};
+  P.p5c={t:'ท่อน 3 จาก 3 · คำพูดช่วงท้าย',parts:p5('s3')};
+  var PANEL=' ริบบิ้นแดงสามมิติ ใต้ลงมาหัวข้อตัวหนาสีขาว';
+  var STYLE={
+    c1:'สไตล์ปกข่าวไทย พื้นหลังน้ำเงินเข้มแสงฟุ้ง'+PANEL,
+    c2:'สไตล์ปกข่าวไทย พื้นหลังน้ำเงินเข้มแสงฟุ้ง'+PANEL,
+    c3:'สไตล์ปกข่าวไทย พื้นหลังน้ำเงินเข้มแสงฟุ้ง'+PANEL,
+    c4:'สไตล์ปกข่าวไทย พื้นหลังฟ้าสดใสแสงฟุ้ง'+PANEL,
+    c5:'สไตล์ปกข่าวไทย พื้นหลังฟ้าสดใสแสงฟุ้ง'+PANEL,
+    c6:'สไตล์ปกข่าวไทยแบบสดใส พื้นหลังฟ้า-น้ำเงินสว่างแสงฟุ้ง แคปซูลสีแดงคำสั้น ใต้ลงมาพาดหัวตัวใหญ่มากสีเขียวนีออนไล่เหลืองขอบน้ำเงิน บรรทัดรองตัวหนาสีขาว มีประกายแสงวิบวับ ไม่มีแผงข้อมูล'
+  };
+  P.p6c={t:'Prompt ปก · สร้างภาพปกทันที',parts:function(){return [
+    'สร้างภาพปกคลิปข่าวแนวตั้ง 9:16 เรื่อง ',F('topic'),' ',F('style'),'\nถ้ามีภาพแนบ ใช้เป็นแบบแค่สี ฟอนต์ และลวดลาย ห้ามใส่คนที่อยู่ในภาพที่แนบ และไม่ต้องทำแผงข้อมูลแบบในภาพที่แนบ\n\nฉากเต็มภาพเป็นภาพถ่ายเหมือนจริง แสดงเหตุการณ์ตามประโยคเปิดเรื่องนี้ ดูแล้วรู้ทันทีว่าเรื่องอะไร: ',F('s1'),
+    '\n\nเรียงจากบนลงล่าง: ป้ายเล็ก "ภาพประกอบสร้างด้วย AI" บนสุด → ริบบิ้นคำสั้น 1–2 คำ → หัวข้อไม่เกิน 8 คำ ทั้งริบบิ้นและหัวข้ออยู่ในครึ่งบนของภาพ · ครึ่งล่างไม่มีตัวหนังสือ ไม่มีคน (จะนำผู้ประกาศมาวางทีหลัง)\nคิดคำบนริบบิ้นและหัวข้อจากข้อมูลนี้เท่านั้น สะกดภาษาไทยให้ถูกทุกตัวอักษร ห้ามมีตัวหนังสืออื่น: ',F('data')];}};
+  P.p6={t:'Prompt 6 · ให้ Gemini วางแผนภาพเล่าเรื่อง 5 ภาพ',parts:function(){return [
+    'คุณเป็นทีมกราฟิกข่าว ช่วยวางแผนภาพเล่าเรื่อง 5 ภาพ สำหรับคลิปแนวตั้ง 30 วินาที เรื่อง ',F('topic'),' (ภาพปกทำแยกไว้แล้ว ใช้แทนประโยคแรกของท่อน 1) ภาพละ 4 วินาที ให้ตรงกับบทที่ทีมเลือกนี้\nท่อน 1 (ภาพที่ 2): ',F('s1'),'\nท่อน 2 (ภาพที่ 3–4): ',F('s2'),'\nท่อน 3 (ภาพที่ 5–6): ',F('s3'),
+    '\n\nเขียนเป็นคำสั่งสร้างภาพพร้อมใช้ 5 ข้อ ใส่แต่ละข้อใน code block ชนิด text (เปิดกล่องด้วย ```text) แยกกัน 5 กล่อง เพื่อให้กดคัดลอกได้ทีละข้อ แต่ละกล่องขึ้นต้นว่า "สร้างภาพที่ 2:" ถึง "สร้างภาพที่ 6:" ตามด้วยประโยคนี้ทุกกล่อง "ภาพใหม่ ไม่ต้องอิงภาพก่อนหน้าในแชทนี้ สถานที่เดิม แต่โชว์คนละสิ่ง คนละมุมของสถานที่ และคนละมุมกล้อง" แล้วบอกมุมกล้องของภาพนั้นก่อน เช่น "ถ่ายมุมสูงแบบโดรน:" จากนั้นจึงบรรยายฉาก และต้องครบในตัว ก๊อปไปวางในแชทไหนก็สร้างภาพได้ทันที\n\nก่อนเขียนกล่อง ให้เลือก "สิ่งที่จะโชว์" 5 อย่างที่ไม่ซ้ำกันจากบทและข้อมูล (เช่น เรื่องตลาดน้ำ: คลองทั้งสายมีเรือเต็ม · แม่ค้าพายเรือขายผลไม้ · ก๋วยเตี๋ยวเรือในชาม · นักท่องเที่ยวบนสะพาน · ร้านริมคลองตอนเย็น) แล้วเขียนภาพละ 1 อย่าง ห้ามมีสิ่งเดียวกันเป็นจุดเด่นซ้ำสองภาพ\n\nทุกภาพเป็นภาพถ่ายเหมือนจริง แนวตั้ง 9:16 ให้ตรงกับประโยคในบทช่วงนั้น มุมกล้องห้ามซ้ำกัน: ภาพที่ 2 มุมสูงแบบโดรน เห็นสถานที่ทั้งหมด · ภาพที่ 3 ระดับสายตา เห็นคนกำลังทำสิ่งที่บทพูดถึง · ภาพที่ 4 ระยะใกล้มาก เห็นรายละเอียดสิ่งของ · ภาพที่ 5 มุมต่ำมองขึ้น · ภาพที่ 6 มุมกว้าง ภาพปิดเรื่องตามท่อนสุดท้าย จุดสำคัญอยู่ครึ่งบน ครึ่งล่างเรียบ ๆ (จะมีคนยืนบัง) ไม่มีตัวหนังสือ ไม่มีโลโก้ ถ้ามีคนให้เห็นหน้าไม่ชัด ห้ามเป็นบุคคลจริงที่ระบุตัวตนได้ ทุกภาพเหมือนถ่ายในวันและสถานที่เดียวกัน\n\nใต้กล่องภาพแต่ละภาพ เพิ่มอีก 1 กล่อง ขึ้นต้นว่า "เคลื่อนไหวภาพที่ 2:" ถึง "เคลื่อนไหวภาพที่ 6:" เป็นคำสั่งสำหรับทำภาพนั้นเป็นวิดีโอสั้นใน Google Flow บอกว่าอะไรในภาพขยับอย่างไรแบบเป็นธรรมชาติ (เช่น หิมะตก ใบไม้ไหว รถวิ่งช้า) กล้องค่อย ๆ ดันเข้าช้า ๆ ห้ามเปลี่ยนหน้าตาสิ่งของ ห้ามเพิ่มคน ไม่มีตัวหนังสือ ไม่มีเสียง · ใช้คำว่า "ภาพ" ห้ามใช้คำว่า "ข่าว"\n\nใช้เฉพาะข้อมูลนี้: ',F('data'),'\nส่งเฉพาะกล่องคำสั่ง ไม่ต้องอธิบาย'];}};
+  P.p8={t:'Prompt 8 · แคปชันโพสต์',parts:function(){return ['เขียนแคปชันโพสต์ Facebook สำหรับคลิปสั้นเรื่อง ',F('topic'),' ยาว 3–4 บรรทัด เปิดด้วยประโยคชวนสงสัย ใส่อีโมจิ 2–3 ตัว ปิดด้วยคำถามชวนคอมเมนต์ ตามด้วยแฮชแท็ก 3 อัน บรรทัดสุดท้ายเขียนว่า "ผู้ประกาศและภาพประกอบในคลิปสร้างด้วย AI" ใช้ข้อมูลจากบทนี้เท่านั้น ห้ามเพิ่มข้อมูลใหม่:\n',F('s1'),'\n',F('s2'),'\n',F('s3'),'\nขอ 3 แบบให้เลือก'];}};
+
+  var SAMPLE={
+    topic:'หิมะตกที่ราชบุรี',
+    data:'ข้อมูลสมมติสำหรับฝึก (ไม่ใช่เหตุการณ์จริง): เช้าวันที่ 18 ธันวาคม 2569 มีหิมะตกบนถนนเพชรเกษม ช่วงซุ้มป้ายยินดีต้อนรับสู่จังหวัดราชบุรี ถนนขาวทั้งเส้น รถขับช้าและเปิดไฟหน้า ชาวบ้านออกมาถ่ายรูป ต้นตาลข้างทางมีหิมะเกาะ อุณหภูมิติดลบ 1 องศา · เฉลย: ภาพทั้งหมดสร้างด้วย AI เพื่อสอนว่าข่าวปลอมทำได้ง่าย ต้องเช็กก่อนแชร์',
+    gender:'ผู้ชาย',style:'c6',outfit:'เสื้อโค้ทพองสีแดงเลือดหมู ผ้าพันคอไหมพรมสีเทา และหมวกไหมพรมสีเทา',
+    angle:'ข่าวปลอมที่ AI ทำได้ใน 30 วินาที: เปิดด้วยภาพหิมะตกที่ราชบุรีให้คนตกใจ แล้วเฉลยตอนจบว่าทั้งหมด AI สร้าง',
+    hook:'ใครจะเชื่อครับ! หิมะตกที่ราชบุรี!',
+    chosen:'',
+    s1:'ใครจะเชื่อครับ! หิมะตกที่ราชบุรี! ตอนนี้ผมอยู่หน้าซุ้มป้ายยินดีต้อนรับสู่ราชบุรี ถนนทั้งเส้นขาวโพลนไปหมดเลยครับ',
+    s2:'รถค่อย ๆ ขับผ่าน ชาวบ้านออกมาถ่ายรูปกันเต็มข้างทาง ต้นตาลขาวไปทั้งต้น บรรยากาศเหมือนอยู่ต่างประเทศ',
+    s3:'แต่ทั้งหมดนี้ AI สร้างขึ้นครับ ไม่ใช่เรื่องจริง ข่าวแบบนี้ทำได้ในสามสิบวินาที ก่อนแชร์ เช็กก่อนทุกครั้งนะครับ',
+    rib:'ข่าวด่วน!',head:'หิมะตก! ที่เดียวในไทย',
+    scene:'ถนนทางหลวงเข้าราชบุรี หิมะตกเต็มฟ้า มีซุ้มป้ายสีน้ำเงินคร่อมถนนเขียนว่า "ยินดีต้อนรับสู่จังหวัดราชบุรี"',
+    f1:'',f1b:'',f2:'',f2b:'',
+    b2:'ถนนทางหลวงมีหิมะขาวโพลน ต้นตาลสองข้างทางมีหิมะเกาะ มุมกว้าง',
+    b3:'รถเก๋งและมอเตอร์ไซค์ขับช้า ๆ บนถนนหิมะ เปิดไฟหน้า',
+    b4:'ชาวบ้านยืนถ่ายรูปหิมะข้างถนน เห็นหน้าไม่ชัด',
+    b5:'มือถือในมือคนกำลังสร้างภาพหิมะตกด้วยแอป AI บนหน้าจอ',
+    b6:'แว่นขยายส่องหน้าจอมือถือที่มีข่าว พื้นหลังสีฟ้าสะอาด'
+  };
+
+  var TOPICS=[
+    ['บ้านโป่ง เมืองช่างต่อรถบัส','อำเภอบ้านโป่งมีอู่ต่อตัวถังรถโดยสารหลายแห่ง เช่น ในตำบลหนองอ้อและตำบลปากแรต · อู่วิกิจศิลป์ บ้านโป่ง ระบุว่าต่อตัวถังมามากกว่า 40 ปี รับงานประมาณ 60–80 คันต่อปี ต่อรถยาว 6 ถึง 12 เมตร ทั้งรถพัดลมและรถแอร์ · ก้าวหน้าบัสบอดี้ อำเภอบ้านโป่ง จดทะเบียนปี 2533 · (เรื่องประวัติยุคตัวถังไม้และคำว่า "เมืองต่อรถบัส" ยังไม่มีแหล่งยืนยัน ห้ามใส่ในคลิปจนกว่าจะสัมภาษณ์ช่างเอง)'],
+    ['เต้าหู้ดำโพธาราม','ร้านเต้าหู้ดำแม่เล็ก อยู่ถนนราษฎร์อุทิศ หลังสถานีรถไฟโพธาราม ขายมากว่า 50 ปี · ผู้ก่อตั้งคือคุณยายเซี่ยมจู แซ่ฉั่ว (แม่เล็ก) เดิมขายถั่วงอก เต้าหู้ขาว และเส้นก๋วยเตี๋ยวในตลาด · สูตรเดิมมาจากพ่อค้าในตลาดโพธารามที่เลิกขายไปแล้ว แม่เล็กนำมาทำขายต่อ · ต้มเต้าหู้ในน้ำพะโล้สมุนไพรด้วยเตาถ่านไฟอ่อน เคี่ยวราวสามวันจนน้ำพะโล้ซึมเข้าเนื้อ'],
+    ['สายค้างคาวยามเย็นที่เขาช่องพราน','ถ้ำค้างคาวอยู่ที่วัดเขาช่องพราน อำเภอโพธาราม เข้าชมฟรี · ค้างคาวส่วนใหญ่เป็นค้างคาวปากย่น · เริ่มบินออกราว 17.30–18.30 น. ตามฤดู ช่วง 15–20 นาทีแรกหนาแน่นที่สุด · วัดขายมูลค้างคาวเป็นปุ๋ย รายได้ใช้ดูแลวัดและเป็นทุนการศึกษาเด็กในพื้นที่ · นักวิจัยไทยและสหรัฐฯ ศึกษาว่าค้างคาวที่นี่ช่วยกินเพลี้ยกระโดดหลังขาว ศัตรูของนาข้าว · (จำนวนค้างคาวแต่ละแหล่งไม่ตรงกัน ห้ามใส่ตัวเลข)'],
+    ['คลองดำเนินสะดวก','คลองยาวประมาณ 35 กิโลเมตร เชื่อมแม่น้ำท่าจีนกับแม่น้ำแม่กลอง · ขุดสมัยรัชกาลที่ 4 โดยมีช่วง บุนนาค ดูแลการขุด · ต้นคลองอยู่ปากคลองบางยาง อำเภอบ้านแพ้ว สมุทรสาคร ปลายคลองอยู่ตำบลบางนกแขวก อำเภอบางคนที สมุทรสงคราม · ตลาดน้ำดำเนินสะดวกที่มีชื่อเสียงตั้งอยู่ริมคลองนี้ · (ปี พ.ศ. ที่ขุด แหล่งไม่ตรงกัน ให้พูดแค่ว่าสมัยรัชกาลที่ 4)'],
+    ['เขางู','อุทยานหินเขางู อยู่ตำบลเกาะพลับพลา อำเภอเมืองราชบุรี ห่างตัวเมืองประมาณ 8 กิโลเมตร · เขาเป็นหินปูนคุณภาพดี ในอดีตมีสัมปทานระเบิดหินและย่อยหิน ต่อมาภาครัฐและประชาชนขอยกเลิกสัมปทาน แล้วพัฒนาเป็นสวนสาธารณะและแหล่งท่องเที่ยว · ในถ้ำมีพระพุทธรูปจำหลักนั่งห้อยพระบาท ศิลปะทวารวดี'],
+    ['หนังใหญ่วัดขนอน','วัดขนอน ตำบลสร้อยฟ้า อำเภอโพธาราม เป็นที่ตั้งพิพิธภัณฑ์หนังใหญ่ · หนังใหญ่วัดขนอนได้รับการยกย่องจาก ACCU ภายใต้ยูเนสโก เมื่อมิถุนายน 2550 · หนังใหญ่แสดงเรื่องรามเกียรติ์ ใช้ตัวหนังแกะสลักประกอบการเชิด มีดนตรีไทยบรรเลงประกอบ · ก่อนเปิดลังตัวหนังต้องทำพิธีบอกกล่าวครูอาจารย์ จึงเป็นการแสดงกึ่งพิธีกรรม · (วันเวลาแสดงอาจเปลี่ยน ห้ามระบุในคลิป)'],
+    ['เถ้าฮงไถ่','โรงงานเถ้าฮงไถ่ อยู่ตำบลเจดีย์หัก อำเภอเมืองราชบุรี · รุ่นแรกเป็นชาวจีนที่พบว่าดินราชบุรีเหมาะทำโอ่งมังกร · ถึงรุ่นที่ 3 ตลาดโอ่งแข่งขันสูง จึงหันมาทำงานเซรามิกที่มีสีสันและรูปแบบใหม่ นำเทคโนโลยีจากเยอรมนีมาใช้ · เปิดให้ชมการขึ้นรูปและวาดลวดลาย พร้อมนิทรรศการศิลปะ'],
+    ['ร่องรอยเมืองทวารวดีที่คูบัว','เมืองโบราณคูบัว ตำบลคูบัว ห่างตัวเมืองราชบุรีไปทางตะวันออกเฉียงใต้ประมาณ 12 กิโลเมตร เป็นเมืองสำคัญสมัยทวารวดี · ผังเมืองเป็นรูปสี่เหลี่ยมผืนผ้าประมาณ 800 × 2,000 เมตร มีคันดินและคูน้ำล้อม พบโบราณสถาน 44 แห่ง · วัดโขลงสุวรรณคีรี เป็นโบราณสถานหมายเลข 18 ใหญ่ที่สุดในคูบัว · ปัจจุบันบางจุดดินรอบโบราณสถานถูกขุดจนแทบเป็นเกาะ และมีการถมที่ก่อสร้างประชิดโบราณสถาน'],
+    ['โอ๊ะป่อย ตลาดเช้าริมธาร','ตลาดเช้าริมธารโอ๊ะป่อย บ้านท่ามะขาม หมู่ 2 ตำบลตะนาวศรี อำเภอสวนผึ้ง หน้าวัดป่าท่ามะขาม · "โอ๊ะป่อย" เป็นภาษากะเหรี่ยง แปลว่า การพักผ่อน · ชาวบ้านส่วนใหญ่เป็นชาวกะเหรี่ยง · ช่วง 08.00–08.30 น. พระล่องแพกระบอกไม้ไผ่มาบิณฑบาต · ตลาดเกิดจากความร่วมมือของชุมชน วัด โรงเรียน และหน่วยงานท้องถิ่น · (วันเปิดและราคาอาจเปลี่ยน ห้ามระบุในคลิป)'],
+    ['ภาพชาวบ้านมอญบนผนังวัดคงคาราม','วัดคงคาราม อำเภอโพธาราม เป็นวัดมอญ ชื่อมอญเดิมว่า "เกี้ยโต้" ยกเป็นพระอารามหลวงสมัยรัชกาลที่ 4 · ผนังมีภาพทศชาติชาดก และภาพจุลปทุมชาดก ตอนพระยาเหี้ยช่วยพระปทุมกุมาร · ช่างเขียนแทรก "ภาพกาก" คือภาพชาวบ้านตามมุมต่าง ๆ บันทึกวิถีชีวิต เช่น การแต่งกายของสตรีมอญ · (อายุของภาพแหล่งไม่ตรงกัน ห้ามใส่ตัวเลข)']
+  ];
+  document.getElementById('pick').addEventListener('change',function(e){
+    var t=TOPICS[+e.target.value];if(e.target.value===''||!t)return;
+    S.topic=t[0];S.data='ข้อมูลเรื่อง '+t[0]+': '+t[1];save();toForm();render();
+  });
+
+  var KEY='prompt30s-v1';
+  function load(){try{var j=localStorage.getItem(KEY);if(j){S=JSON.parse(j)||{};return true;}}catch(e){}return false;}
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+
+  function toForm(){
+    document.querySelectorAll('[data-k]').forEach(function(el){
+      var k=el.getAttribute('data-k'),v=S[k]||'';
+      if(el.type==='radio'){el.checked=(el.value===v);}else{el.value=v;}
+    });
+  }
+  function render(){
+    document.querySelectorAll('.prompt[data-p]').forEach(function(box){
+      var def=P[box.getAttribute('data-p')];if(!def)return;
+      var parts=def.parts(),missing=[];
+      var pre=box.querySelector('pre');
+      if(!pre){
+        box.innerHTML='';
+        var lab=document.createElement('div');lab.className='plabel';
+        var t=document.createElement('span');t.textContent=def.t;
+        var need=document.createElement('span');need.className='need';
+        lab.appendChild(t);lab.appendChild(need);
+        pre=document.createElement('pre');pre.className='ptext';
+        var b=document.createElement('button');b.type='button';b.className='copy';b.textContent='คัดลอก';
+        b.addEventListener('click',function(){copy(box,b);});
+        box.appendChild(lab);box.appendChild(pre);box.appendChild(b);
+      }
+      pre.textContent='';
+      parts.forEach(function(p){
+        if(typeof p==='string'){pre.appendChild(document.createTextNode(p));return;}
+        var v=(p.k==='style'?(STYLE[S.style]||''):p.k==='voice'?(S.gender?('เสียง'+S.gender+'ที่เข้ากับอายุและหน้าตาของคนในภาพ'):''):(S[p.k]||'')).trim(),sp=document.createElement('span');
+        if(v){sp.className='v';sp.textContent=v;}else{sp.className='m';sp.textContent='['+LABEL[p.k]+']';if(missing.indexOf(LABEL[p.k])<0)missing.push(LABEL[p.k]);}
+        pre.appendChild(sp);
+      });
+      var need=box.querySelector('.need');
+      if(missing.length){need.className='need';need.textContent='ยังไม่ได้กรอก: '+missing.join(', ');}
+      else{need.className='need ok';need.textContent='พร้อมคัดลอก';}
+    });
+  }
+  function copy(box,btn){
+    var text=box.querySelector('pre').textContent;
+    function done(){btn.classList.add('done');btn.textContent='คัดลอกแล้ว ✓ ไปวางได้เลย';setTimeout(function(){btn.classList.remove('done');btn.textContent='คัดลอก';},2200);}
+    function fallback(){
+      var ta=document.createElement('textarea');ta.value=text;ta.setAttribute('readonly','');ta.style.position='fixed';ta.style.top='-1000px';document.body.appendChild(ta);ta.select();
+      var ok=false;try{ok=document.execCommand('copy');}catch(e){}
+      document.body.removeChild(ta);
+      if(ok){done();}else{var r=document.createRange();r.selectNodeContents(box.querySelector('pre'));var s=getSelection();s.removeAllRanges();s.addRange(r);btn.textContent='เลือกข้อความแล้ว กดค้างเพื่อคัดลอก';}
+    }
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(done,fallback);}else{fallback();}
+  }
+  function splitChosen(v){
+    function grab(re){var m=v.match(re);return m?m[1].replace(/\s+$/,'').trim():'';}
+    var a=grab(/มุมเล่า\s*[:：]\s*([\s\S]*?)(?=\n\s*ท่อน\s*1|$)/),
+        s1=grab(/ท่อน\s*1[^:：\n]*[:：]\s*([\s\S]*?)(?=\n\s*ท่อน\s*2|$)/),
+        s2=grab(/ท่อน\s*2[^:：\n]*[:：]\s*([\s\S]*?)(?=\n\s*ท่อน\s*3|$)/),
+        s3=grab(/ท่อน\s*3[^:：\n]*[:：]\s*([\s\S]*?)$/);
+    if(a)S.angle=a;if(s1){S.s1=s1;S.hook=s1;}if(s2)S.s2=s2;if(s3)S.s3=s3;
+    ['s1','s2','s3'].forEach(function(k){var el=document.getElementById(k);if(el)el.value=S[k]||'';});
+  }
+  document.addEventListener('input',function(e){var k=e.target.getAttribute&&e.target.getAttribute('data-k');if(!k)return;S[k]=e.target.value;if(k==='chosen')splitChosen(e.target.value);save();render();});
+  document.addEventListener('change',function(e){var k=e.target.getAttribute&&e.target.getAttribute('data-k');if(!k)return;S[k]=e.target.value;save();render();});
+  document.querySelectorAll('.oc').forEach(function(btn){btn.addEventListener('click',function(){S.outfit=btn.getAttribute('data-o');var el=document.getElementById('outfit');if(el)el.value=S.outfit;save();render();});});
+  var clr=document.getElementById('clearAll'),armed=false,tm;
+  clr.addEventListener('click',function(){
+    if(!armed){armed=true;clr.textContent='กดอีกครั้งเพื่อล้าง';tm=setTimeout(function(){armed=false;clr.textContent='ล้างทั้งหมด';},3000);return;}
+    clearTimeout(tm);armed=false;clr.textContent='ล้างทั้งหมด';S={};save();toForm();render();
+  });
+  function goHash(){
+    var id=(location.hash||'').slice(1);if(id==='p2'||id==='p3')id='p1';if(!/^p[1-8]$/.test(id))return;
+    var el=document.getElementById(id);if(!el)return;
+    el.scrollIntoView({block:'start'});el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash');
+  }
+  if(/[?&]demo\b/.test(location.search)){S=JSON.parse(JSON.stringify(SAMPLE));save();}else if(!load()){S={};}
+  toForm();render();goHash();
+  window.addEventListener('hashchange',goHash);
+})();
+</script>
